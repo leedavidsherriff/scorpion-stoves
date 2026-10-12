@@ -241,21 +241,54 @@
     try { j = sessionStorage.getItem(JOB_KEY); } catch (e) { j = null; }
     return job(j) ? j : null;
   }
+  /* Two questions land on one of Gareth's jobs (FINDER in build.py). onPick(id)
+     fires when a job is reached; onPick(null) when the answers are changed. */
   function gateInit(g, onPick, first) {
-    var opts = $$(".gate__opt", g);
-    function set(id, user) {
-      opts.forEach(function (o) { o.setAttribute("aria-checked", o.getAttribute("data-job") === id); });
-      g.classList.add("is-picked");
+    var steps = $$("[data-step]", g), done = $("[data-qf-done]", g), trail = [];
+    function show(id) {
+      steps.forEach(function (s) { s.hidden = s.getAttribute("data-step") !== id; });
+      done.hidden = true; g.classList.remove("is-picked");
+    }
+    function mark(btn) {
+      $$(".qf__opt", btn.parentNode).forEach(function (o) { o.setAttribute("aria-checked", o === btn); });
+    }
+    function land(id, user) {
+      var j = job(id);
+      steps.forEach(function (s) { s.hidden = true; });
+      $("[data-qf-name]", done).textContent = j.name;
+      $("[data-qf-price]", done).textContent = priceTxt(j) + (j.stove === "extra" ? " + your stove" : ", stove included");
+      done.hidden = false; g.classList.add("is-picked");
       if (user) { try { sessionStorage.setItem(JOB_KEY, id); } catch (e) {} }
       onPick(id, user);
     }
-    opts.forEach(function (o) { o.addEventListener("click", function () { set(o.getAttribute("data-job"), true); }); });
-    g.addEventListener("keydown", function (e) {   // arrow keys move between the radio cards
-      var i = opts.indexOf(document.activeElement); if (i < 0) return;
+    function reset(user) {
+      trail = []; $$(".qf__opt", g).forEach(function (o) { o.setAttribute("aria-checked", "false"); });
+      show(steps[0].getAttribute("data-step"));
+      if (user) { try { sessionStorage.removeItem(JOB_KEY); } catch (e) {} onPick(null, true); }
+    }
+    $$(".qf__opt", g).forEach(function (o) {
+      o.addEventListener("click", function () {
+        mark(o);
+        var cur = o.closest("[data-step]").getAttribute("data-step"), nx = o.getAttribute("data-next");
+        trail.push(cur);
+        if (nx) { show(nx); var f = $(".qf__opt", $('[data-step="' + nx + '"]', g)); if (f) f.focus({ preventScroll: true }); }
+        else land(o.getAttribute("data-job"), true);
+      });
+    });
+    $$("[data-qf-back]", g).forEach(function (b) { b.addEventListener("click", function () { show(trail.pop() || steps[0].getAttribute("data-step")); }); });
+    $("[data-qf-restart]", g).addEventListener("click", function () { reset(true); });
+    g.addEventListener("keydown", function (e) {   // arrow keys move between the answers
+      var opts = $$(".qf__opt", e.target.parentNode), i = opts.indexOf(document.activeElement); if (i < 0) return;
       var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
       if (!d) return; e.preventDefault(); opts[(i + d + opts.length) % opts.length].focus();
     });
-    if (first) set(first, false);
+    if (first) {   // arriving with ?job= or a saved answer: tick the path that leads there
+      var end = $('.qf__opt[data-job="' + first + '"]', g); if (!end) return;
+      mark(end); var st = end.closest("[data-step]").getAttribute("data-step");
+      if (st !== steps[0].getAttribute("data-step")) { var a = $('.qf__opt[data-next="' + st + '"]', g); if (a) { mark(a); trail = [steps[0].getAttribute("data-step"), st]; } }
+      else trail = [st];
+      land(first, false);
+    }
   }
 
   /* ---------- the job menu (home) ---------- */
@@ -280,7 +313,7 @@
         if (top > innerHeight * 0.7 || top < 0) fp.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: matchMedia("(max-width: 900px)").matches ? "start" : "center" });
       }
     }
-    gateInit($("#fm-gate"), function (id, user) { panel(job(id), user); }, savedJob());
+    gateInit($("#fm-gate"), function (id, user) { if (id) panel(job(id), user); else fm.classList.add("is-locked"); }, savedJob());
   }
 
   /* ---------- before / after ---------- */
@@ -362,14 +395,15 @@
     }
     function renderSum() {
       var r = calc(), plus = $("#o-plus");
-      if (!state.job) { $("#o-lines").innerHTML = '<li class="est__wait">Pick your job in step 1 to start.</li>'; $("#o-total").textContent = "–"; plus.hidden = true; return; }
+      if (!state.job) { $("#o-lines").innerHTML = '<li class="est__wait">Answer the two questions in step 1 to start.</li>'; $("#o-total").textContent = "–"; plus.hidden = true; return; }
       $("#o-lines").innerHTML = r.lines.map(function (l) { return "<li><span>" + l[0] + "</span><b>" + l[1] + "</b></li>"; }).join("");
       $("#o-total").textContent = r.price; plus.hidden = !r.plus; plus.textContent = r.plus;
     }
     function all() { renderStove(); renderSum(); }
     $("#o-stove").addEventListener("change", function (e) { if (e.target.name === "ostove") { state.stove = e.target.value; all(); } });
     gateInit($("#o-gate"), function (id, user) {
-      state.job = id; $("#o-modeval").value = id; ob.classList.remove("is-locked"); all();
+      state.job = id; $("#o-modeval").value = id || ""; ob.classList.toggle("is-locked", !id); all();
+      if (!id) return;
       if (user && matchMedia("(max-width: 1000px)").matches) {
         var nx = $("[data-needs-mode]", ob), top = nx.getBoundingClientRect().top;
         if (top > innerHeight * 0.7) nx.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -385,10 +419,10 @@
         "\nGuide price: " + r.price + (r.plus ? " (plus the stove)" : "") +
         "\n\nName: " + val(f, "#o-name") + "\nNumber: " + val(f, "#o-phone") + "\nPostcode: " + val(f, "#o-pc") +
         (val(f, "#o-addr") ? "\nAddress: " + val(f, "#o-addr") : "") +
-        (val(f, "#o-when") ? "\nWhen: " + val(f, "#o-when") : "") + (val(f, "#o-chim") ? "\nChimney: " + val(f, "#o-chim") : "") +
+        (val(f, "#o-when") ? "\nWhen: " + val(f, "#o-when") : "") + 
         (val(f, "#o-notes") ? "\nNotes: " + val(f, "#o-notes") : "") +
         "\n(sent from the Scorpion Stoves website, nothing paid yet)";
-    }, [["#o-modeval", "First pick your job, up at step 1."], ["#o-name", "Just need your name to send it."], ["#o-phone", "And a phone number so Gareth can ring to book the survey.", phoneOk], ["#o-pc", "Your postcode, so Gareth knows where the job is."]]);
+    }, [["#o-modeval", "First answer the two questions, up at step 1."], ["#o-name", "Just need your name to send it."], ["#o-phone", "And a phone number so Gareth can ring to book the survey.", phoneOk], ["#o-pc", "Your postcode, so Gareth knows where the job is."]]);
   }
 
   /* ---------- try it on your wall (room tool) ----------

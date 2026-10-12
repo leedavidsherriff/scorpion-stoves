@@ -291,6 +291,31 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 .gate.is-picked .gate__opt[aria-checked="false"]:hover{opacity:1}
 .gate.is-nudge{animation:gate-nudge .6s ease 2}
 @keyframes gate-nudge{50%{box-shadow:0 0 0 4px rgba(255,91,31,.55);border-radius:22px}}
+/* the two-question finder (12 Oct 2026): replaces the five job cards */
+.qf__n{margin:0 0 4px;font:800 .72rem/1 var(--font-b);letter-spacing:.14em;text-transform:uppercase;color:var(--ember-2)}
+.qf__q{margin:0 0 12px;font:900 1.3rem/1.15 var(--font-d);font-stretch:108%;color:#fff}
+.qf__opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.qf__opt{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px 46px 15px 16px;border-radius:18px;border:2px solid rgba(255,91,31,.5);background:var(--soot);color:#fff;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.qf__opt:hover{border-color:var(--ember);transform:translateY(-2px)}
+.qf__opt:focus-visible{outline:3px solid var(--ember-2);outline-offset:3px}
+.qf__opt b{font:900 1.12rem/1.15 var(--font-d);font-stretch:108%}
+.qf__opt span{font-size:.9rem;line-height:1.35;color:var(--ash-2)}
+.qf__opt .qf__tick{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,138,61,.7);display:grid;place-items:center;font:900 .8rem/1 var(--font-b);color:transparent}
+.qf__opt[aria-checked="true"]{border-color:var(--ember);background:linear-gradient(160deg,rgba(255,91,31,.24),rgba(255,91,31,.06) 60%),var(--soot)}
+.qf__opt[aria-checked="true"] .qf__tick{background:var(--ember);border-color:var(--ember);color:#160c06}
+.qf__price{display:none;margin-top:6px;font:900 1.05rem/1 var(--font-d)!important;color:var(--glow)!important}
+.qf__back{margin-top:12px;padding:8px 0;background:none;border:0;color:var(--ash-2);font:700 .92rem/1 var(--font-b);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.qf__back:hover{color:#fff}
+.qf__unsure p:not(.qf__q){margin:0 0 14px;color:var(--ash-2);max-width:56ch}
+.qf__done{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:16px 18px;border-radius:18px;border:2px solid var(--ember);background:linear-gradient(160deg,rgba(255,91,31,.2),rgba(255,91,31,.05) 60%),var(--soot)}
+.qf__done[hidden],.qf__step[hidden]{display:none}
+.qf__done p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.qf__done p span{font:800 .72rem/1 var(--font-b);letter-spacing:.14em;text-transform:uppercase;color:var(--ember-2)}
+.qf__done b{font:900 1.15rem/1.2 var(--font-d);color:#fff}
+.qf__done em{font:900 1.15rem/1.2 var(--font-d);font-style:normal;color:var(--glow)}
+.qf__done .qf__back{margin:0}
+@media (max-width:900px){.qf__opts{grid-template-columns:minmax(0,1fr)}.qf__q{font-size:1.15rem}}
+@media (prefers-reduced-motion:reduce){.qf__opt:hover{transform:none}}
 /* the job panel (home): one wide card under the gate */
 .fm.fm--jobs{display:block;margin-top:22px}
 .fm--jobs .fp{position:relative;top:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}
@@ -640,3 +665,4 @@ figcaption.cap{color:var(--ash);font-size:.9rem;margin-top:10px}
   .dock__sweep{padding:11px 11px}
   .dock__order{padding:11px 16px}
 }
+.qf.is-picked .gate__q{display:none}
