@@ -386,7 +386,7 @@
     function renderStove() {
       var j = job(state.job), box = $("#o-stove");
       if (!j) { box.innerHTML = ""; return; }
-      if (j.stove === "included") { box.innerHTML = '<p class="ostove ostove--in"><b>Stove included.</b> ' + (j.id === "knockout" ? "Supplied and installed as part of the knockout." : "A cylinder stove comes with this job.") + "</p>"; return; }
+      if (j.stove === "included") { box.innerHTML = '<p class="ostove ostove--in"><b>Stove included.</b> ' + (j.id === "knockout" ? "Supplied and installed as part of the knockout." : j.id === "stove" || j.id === "nostack" ? "Gareth supplies and fits a stove to suit your room." : "A cylinder stove comes with this job.") + "</p>"; return; }
       box.innerHTML = '<p class="muted small" style="margin:0 0 10px">The stove is an extra cost on this job.</p><div class="ostoves" role="radiogroup" aria-label="Your stove">' +
         [["help", "Help me choose a stove", P.stoveHelp], ["own", "I’ve already got a stove", "Gareth fits the one you’ve bought."]].map(function (o) {
           var on = state.stove === o[0];
@@ -414,14 +414,14 @@
     var oform = $("#o-form");
     wireForm(oform, function () {
       var r = calc(), f = oform;
-      return "Hi Gareth, I'd like to book this job, please.\n" +
+      return "Hi Gareth, I'd like a free survey for this job, please.\n" +
         r.lines.map(function (l) { return "• " + l[0] + " — " + l[1]; }).join("\n") +
         "\nGuide price: " + r.price + (r.plus ? " (plus the stove)" : "") +
         "\n\nName: " + val(f, "#o-name") + "\nNumber: " + val(f, "#o-phone") + "\nPostcode: " + val(f, "#o-pc") +
         (val(f, "#o-addr") ? "\nAddress: " + val(f, "#o-addr") : "") +
         (val(f, "#o-when") ? "\nWhen: " + val(f, "#o-when") : "") + 
         (val(f, "#o-notes") ? "\nNotes: " + val(f, "#o-notes") : "") +
-        "\n(sent from the Scorpion Stoves website, nothing paid yet)";
+        "\n(sent from the Scorpion Stoves website)";
     }, [["#o-modeval", "First answer the two questions, up at step 1."], ["#o-name", "Just need your name to send it."], ["#o-phone", "And a phone number so Gareth can ring to book the survey.", phoneOk], ["#o-pc", "Your postcode, so Gareth knows where the job is."]]);
   }
 
